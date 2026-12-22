@@ -398,6 +398,7 @@ GameObject:
   - component: {fileID: 561223870}
   - component: {fileID: 561223876}
   - component: {fileID: 561223875}
+  - component: {fileID: 561223877}
   m_Layer: 0
   m_Name: Sphere
   m_TagString: Untagged
@@ -548,13 +549,28 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 561223869}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 57bd4618541df42329bb6b0bd2c3aeef, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::VelocityMovement
   moveAction: {fileID: -1680190386980627800, guid: 052faaac586de48259a63d0c4782560b, type: 3}
   moveSpeed: 5
+  rb: {fileID: 561223870}
+--- !u!114 &561223877
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 561223869}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e49f8cf222769427f857eae89ea14b29, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::JumpScript
+  jumpForce: 5
+  jumpAction: {fileID: -2099379676528639254, guid: 052faaac586de48259a63d0c4782560b, type: 3}
   rb: {fileID: 561223870}
 --- !u!1 &832575517
 GameObject:
