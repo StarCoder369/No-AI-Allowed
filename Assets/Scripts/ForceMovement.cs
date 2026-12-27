@@ -11,11 +11,16 @@ public class ForceMovement : MonoBehaviour
 
     public float ballRadius;
 
+    public Transform weaponHolder;
+
     public GameObject visualChild;
+
+    // public bool aiming = false;
 
     Vector3 moveDir = Vector3.zero;
 
-    Camera mainCam;
+    public Camera mainCam;
+    // public Camera aimCam;
 
     void Start()
     {
@@ -23,7 +28,10 @@ public class ForceMovement : MonoBehaviour
 
         visualChild = transform.GetChild(0).gameObject;
 
-        mainCam = Camera.main;
+        if (mainCam == null)
+        {
+            mainCam = Camera.main;
+        }
     }
 
     void OnEnable()
@@ -43,6 +51,7 @@ public class ForceMovement : MonoBehaviour
 
         // Makes the visual update
         UpdateBallModelRotation();
+        UpdateWeaponRotation();
     }
 
     void FixedUpdate()
@@ -100,5 +109,12 @@ public class ForceMovement : MonoBehaviour
             // Applies the rotation
             visualChild.transform.localRotation = Quaternion.Euler(rotationAxis * angle) * visualChild.transform.localRotation;
         }
+    }
+
+    public void UpdateWeaponRotation()
+    {
+        Vector3 targetRotation = mainCam.transform.rotation.eulerAngles;
+        // Currently sets x rot to 0, but later I want to make it so there is a bit of rotation, but not much.
+        weaponHolder.rotation = Quaternion.Euler(new(0, targetRotation.y, targetRotation.z));
     }
 }
