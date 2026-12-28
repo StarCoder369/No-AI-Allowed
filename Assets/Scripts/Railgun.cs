@@ -1,6 +1,7 @@
+using System.Security.Cryptography;
 using UnityEngine;
 
-public class Railgun : MonoBehaviour
+public class Railgun : MonoBehaviour, IWeapon
 {
     public string gunName;
 
@@ -15,13 +16,53 @@ public class Railgun : MonoBehaviour
 
     public Transform shootPoint;
 
+    public GameObject weaponModel;
+
+    bool canShoot = false;
+    public bool chargable { get; set; } = true;
+
+    float currentHoldDuration;
+    float holdStartTime;
+
+    bool charging;
+
     void Update()
     {
-
+        if (charging)
+        {
+            currentHoldDuration = Time.time - holdStartTime;
+        }
     }
 
-    public void Shoot()
+    public void Hold()
     {
+        currentHoldDuration = 0;
+        charging = true;
+
+        holdStartTime = Time.time;
+    }
+
+    public void Shoot(Vector3 exactPoint, GameObject aimObject = null)
+    {
+        if (!canShoot)
+        {
+            return;
+        }
+        charging = false;
+        transform.LookAt(shootPoint, exactPoint);
         GameObject instantiatedProjectile = Instantiate(projectile, shootPoint.position, shootPoint.rotation);
+    }
+
+    public void EnableWeapon()
+    {
+        canShoot = true;
+        weaponModel.SetActive(true);
+    }
+
+    public void DisableWeapon()
+    {
+        charging = false;
+        canShoot = false;
+        weaponModel.SetActive(false);
     }
 }

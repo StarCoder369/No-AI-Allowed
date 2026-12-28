@@ -115,6 +115,6 @@ public class ForceMovement : MonoBehaviour
     {
         Vector3 targetRotation = mainCam.transform.rotation.eulerAngles;
         // Currently sets x rot to 0, but later I want to make it so there is a bit of rotation, but not much.
-        weaponHolder.rotation = Quaternion.Euler(new(0, targetRotation.y, targetRotation.z));
+        weaponHolder.rotation = Quaternion.Euler(new(0, targetRotation.y, 0));
     }
 }
