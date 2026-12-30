@@ -104,6 +104,11 @@ public class WeaponManager : MonoBehaviour
             aimingObject = hit.transform.gameObject;
             exactAimPoint = hit.point;
         }
+        else
+        {
+            aimingObject = null;
+            exactAimPoint = ray.GetPoint(500);
+        }
 
         if (isPressed)
         {

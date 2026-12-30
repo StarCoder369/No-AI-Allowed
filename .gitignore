@@ -127,3 +127,6 @@ InitTestScene*.unity*
 /*_BurstDebugInformation_DoNotShip/
 *.obb
 
+# Paid embedded packages
+[Pp]ackages/com.jbooth.microverse/
+[Pp]ackages/com.another.paidpackage/

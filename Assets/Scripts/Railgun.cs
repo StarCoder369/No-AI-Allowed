@@ -49,8 +49,9 @@ public class Railgun : MonoBehaviour, IWeapon
             return;
         }
         charging = false;
-        transform.LookAt(shootPoint, exactPoint);
+        shootPoint.LookAt(exactPoint);
         GameObject instantiatedProjectile = Instantiate(projectile, shootPoint.position, shootPoint.rotation);
+        Destroy(instantiatedProjectile, 5);
     }
 
     public void EnableWeapon()
