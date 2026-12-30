@@ -107,7 +107,7 @@ public class WeaponManager : MonoBehaviour
         else
         {
             aimingObject = null;
-            exactAimPoint = ray.GetPoint(500);
+            exactAimPoint = ray.GetPoint(100);
         }
 
         if (isPressed)
