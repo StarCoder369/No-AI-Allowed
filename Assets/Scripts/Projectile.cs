@@ -11,6 +11,8 @@ public class Projectile : MonoBehaviour
     public float impactForce = 1;
     public AnimationCurve speedMult;
 
+    public LayerMask layersToExclude;
+
     float startTime;
     float timeElapsed;
 
@@ -30,7 +32,7 @@ public class Projectile : MonoBehaviour
 
     void OnTriggerEnter(Collider other)
     {
-        if (other.attachedRigidbody != null && !other.attachedRigidbody.isKinematic)
+        if (other.attachedRigidbody != null && !other.attachedRigidbody.isKinematic && !other.gameObject.IsInLayerMask(layersToExclude))
         {
             // Finds the closest point at time of impact
             Vector3 hitpoint = other.ClosestPoint(transform.position);
@@ -41,7 +43,7 @@ public class Projectile : MonoBehaviour
             other.attachedRigidbody.AddForceAtPosition(forceDir * impactForce, hitpoint, ForceMode.Impulse);
         }
 
-        if (!other.isTrigger)
+        if (!other.isTrigger && !other.gameObject.IsInLayerMask(layersToExclude))
         {
             Destroy(gameObject);
         }
