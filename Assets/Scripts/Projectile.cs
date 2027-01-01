@@ -5,22 +5,27 @@ public class Projectile : MonoBehaviour
     public Rigidbody rb;
 
     public float baseSpeed;
-
     public float timeForMaxSpeed;
     public float speedMultMax = 1;
-    public float impactForce = 1;
     public AnimationCurve speedMult;
+
+    public float baseImpactForce = 1;
+    public float timeForMaxForce;
+    public float forceMultMax = 1;
+    public AnimationCurve forceMult;
 
     public LayerMask layersToExclude;
 
     float startTime;
     float timeElapsed;
+    float impactForce;
 
     void Start()
     {
         rb = GetComponent<Rigidbody>();
         // Sets the start time so timeElapsed can be calculated later.
         startTime = Time.time;
+        impactForce = baseImpactForce;
     }
 
     void Update()
@@ -28,6 +33,7 @@ public class Projectile : MonoBehaviour
         timeElapsed = Time.time - startTime;
         // So this should set the linearvelocity to the speed depending on the animation curve, and also go forward.
         rb.linearVelocity = baseSpeed * (1f + speedMult.Evaluate(Mathf.Clamp01(timeElapsed / timeForMaxSpeed)) * speedMultMax) * transform.forward;
+        impactForce = baseImpactForce * (1f + forceMult.Evaluate(Mathf.Clamp01(timeElapsed / timeForMaxForce)) * forceMultMax);
     }
 
     void OnTriggerEnter(Collider other)

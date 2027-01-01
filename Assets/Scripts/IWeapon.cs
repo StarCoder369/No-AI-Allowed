@@ -8,4 +8,10 @@ public interface IWeapon
     void EnableWeapon();
 
     bool chargable { get; }
+
+    float crosshairImpulseAmount { get; }
+    float crosshairImpulseTimeIn { get; }
+    float crosshairImpulseTimeOut { get; }
+
+    Sprite crosshair { get; }
 }
