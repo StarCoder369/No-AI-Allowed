@@ -1,3 +1,4 @@
+
 using System.Collections.Generic;
 using System.Security.Cryptography;
 using UnityEngine;
@@ -63,6 +64,8 @@ public class Railgun : MonoBehaviour, IWeapon
     float releaseSize;
     int chargeEffectIndex = 0;
 
+    GameObject instantiatedProjectile;
+
     void Update()
     {
         if (charging)
@@ -75,7 +78,7 @@ public class Railgun : MonoBehaviour, IWeapon
 
     public void CalculateChargeEffects()
     {
-        if (currentHoldDuration >= chargeEffects[chargeEffectIndex].chargeTime)
+        if (chargeEffectIndex < chargeEffects.Count && currentHoldDuration >= chargeEffects[chargeEffectIndex].chargeTime)
         {
             subReleaseDmg = chargeEffects[chargeEffectIndex].dmgMult;
             subReleaseImpact = chargeEffects[chargeEffectIndex].impactMult;
@@ -89,10 +92,12 @@ public class Railgun : MonoBehaviour, IWeapon
     {
         if (currentHoldDuration <= maxChargeTime)
         {
-            curveReleaseDmg = chargingDmgMult.Evaluate(currentHoldDuration / maxChargeTime);
-            curveReleaseSpeed = chargingSpeedMult.Evaluate(currentHoldDuration / maxChargeTime);
-            curveReleaseImpact = chargingImpactMult.Evaluate(currentHoldDuration / maxChargeTime);
-            curveReleaseSize = chargingSizeMult.Evaluate(currentHoldDuration / maxChargeTime);
+            float normalizedCharge = currentHoldDuration / maxChargeTime;
+
+            curveReleaseDmg = chargingDmgMult.Evaluate(normalizedCharge);
+            curveReleaseSpeed = chargingSpeedMult.Evaluate(normalizedCharge);
+            curveReleaseImpact = chargingImpactMult.Evaluate(normalizedCharge);
+            curveReleaseSize = chargingSizeMult.Evaluate(normalizedCharge);
         }
     }
 
@@ -100,8 +105,33 @@ public class Railgun : MonoBehaviour, IWeapon
     {
         currentHoldDuration = 0;
         charging = true;
-
         holdStartTime = Time.time;
+
+        chargeEffectIndex = 0;
+
+        subReleaseDmg = 1;
+        subReleaseSpeed = 1;
+        subReleaseImpact = 1;
+        subReleaseSize = 1;
+
+        curveReleaseDmg = 1;
+        curveReleaseSpeed = 1;
+        curveReleaseImpact = 1;
+        curveReleaseSize = 1;
+
+        if (chargable)
+        {
+            instantiatedProjectile = Instantiate(projectile, shootPoint.position, shootPoint.rotation);
+            instantiatedProjectile.GetComponent<Projectile>().Hold(shootPoint);
+        }
+    }
+
+    public void UpdateHold()
+    {
+        if (charging && instantiatedProjectile != null)
+        {
+            instantiatedProjectile.GetComponent<Projectile>().UpdateHold(curveReleaseSize * subReleaseSize);
+        }
     }
 
     public void Shoot(Vector3 exactPoint, GameObject aimObject = null)
@@ -110,9 +140,29 @@ public class Railgun : MonoBehaviour, IWeapon
         {
             return;
         }
+
         charging = false;
         shootPoint.LookAt(exactPoint);
-        GameObject instantiatedProjectile = Instantiate(projectile, shootPoint.position, shootPoint.rotation);
+
+        if (chargable)
+        {
+            releaseDmg = curveReleaseDmg * subReleaseDmg;
+            releaseSpeed = curveReleaseSpeed * subReleaseSpeed;
+            releaseImpact = curveReleaseImpact * subReleaseImpact;
+            releaseSize = curveReleaseSize * subReleaseSize;
+
+            if (instantiatedProjectile != null)
+            {
+                instantiatedProjectile.transform.rotation = shootPoint.rotation;
+                instantiatedProjectile.GetComponent<Projectile>().Shoot(releaseDmg, releaseSpeed, releaseImpact, releaseSize);
+            }
+        }
+        else
+        {
+            instantiatedProjectile = Instantiate(projectile, shootPoint.position, shootPoint.rotation);
+            instantiatedProjectile.GetComponent<Projectile>().Shoot(1, 1, 1, 1);
+        }
+
         CrosshairManager.Instance.CrosshairImpulse(crosshairImpulseAmount, crosshairImpulseTimeIn, crosshairImpulseTimeOut);
     }
 
@@ -122,6 +172,7 @@ public class Railgun : MonoBehaviour, IWeapon
         {
             CrosshairManager.Instance.SetCrosshair(crosshair);
         }
+
         canShoot = true;
         weaponModel.SetActive(true);
     }
